@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Barcelona Itinerary Map</title>
 
-<!-- Leaflet & Plugins -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css">
@@ -15,41 +14,67 @@
 <style>
 html, body { height: 100%; margin: 0; padding: 0; }
 #map { height: 100%; }
-.legend {
+.controls {
     position: fixed;
-    bottom: 50px;
-    left: 50px;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
     background: white;
-    border: 2px solid grey;
-    padding: 10px;
-    font-size: 14px;
-    z-index: 9999;
+    padding: 5px;
+    border-radius: 5px;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    max-width: 90%;
+}
+.controls button {
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    background: #f5f5f5;
+    cursor: pointer;
+    border-radius: 3px;
+    font-size: 13px;
+}
+.controls button.active {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
 }
 </style>
 </head>
 <body>
 
-<div class="legend">
-<b>Day Colors</b><br>
-<span style="color:red;">&#9679;</span> Saturday<br>
-<span style="color:blue;">&#9679;</span> Sunday<br>
-<span style="color:green;">&#9679;</span> Monday<br>
-<span style="color:orange;">&#9679;</span> Tuesday<br>
-<span style="color:purple;">&#9679;</span> Wednesday<br>
-<span style="color:pink;">&#9679;</span> Thursday
+<div class="controls">
+    <button data-day="all" class="active">All</button>
+    <button data-day="sat">Saturday</button>
+    <button data-day="sun">Sunday</button>
+    <button data-day="mon">Monday</button>
+    <button data-day="tue">Tuesday</button>
+    <button data-day="wed">Wednesday</button>
+    <button data-day="thu">Thursday</button>
 </div>
 
 <div id="map"></div>
 
 <script>
-// Initialize map
 var map = L.map('map').setView([41.3851, 2.1734], 13);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
 }).addTo(map);
 
-// Helper to add markers
-function addMarker(lat, lng, color, title, desc, url) {
+// Groups per day
+var groups = {
+    sat: L.layerGroup().addTo(map),
+    sun: L.layerGroup().addTo(map),
+    mon: L.layerGroup().addTo(map),
+    tue: L.layerGroup().addTo(map),
+    wed: L.layerGroup().addTo(map),
+    thu: L.layerGroup().addTo(map)
+};
+
+// Add marker helper
+function addMarker(lat, lng, color, title, desc, url, day) {
     var icon = L.AwesomeMarkers.icon({
         markerColor: color,
         iconColor: 'white',
@@ -57,39 +82,61 @@ function addMarker(lat, lng, color, title, desc, url) {
         prefix: 'glyphicon'
     });
     var popupContent = `<b>${title}</b><br>${desc}<br><a href="${url}" target="_blank">More info</a>`;
-    L.marker([lat, lng], { icon: icon }).addTo(map)
+    L.marker([lat, lng], { icon: icon })
         .bindPopup(popupContent)
-        .bindTooltip(`${title}: ${desc}`, { sticky: true });
+        .bindTooltip(`${title}: ${desc}`, { sticky: true })
+        .addTo(groups[day]);
 }
 
-// Saturday (red)
-addMarker(41.38697, 2.17005, 'red', 'Olivia Plaza Hotel', '4-star hotel in Plaça de Catalunya.', 'https://www.oliviaplazahotel.com');
-addMarker(41.3875, 2.1709, 'red', 'Italian Restaurant near hotel', 'Italian dining spot near the hotel.', 'https://www.tripadvisor.com/Restaurants-g187497-c26-Barcelona_Catalonia.html');
+// Saturday
+addMarker(41.38697, 2.17005, 'red', 'Olivia Plaza Hotel', '4-star hotel in Plaça de Catalunya.', 'https://www.oliviaplazahotel.com', 'sat');
+addMarker(41.3875, 2.1709, 'red', 'Italian Restaurant near hotel', 'Italian dining spot near the hotel.', 'https://www.tripadvisor.com/Restaurants-g187497-c26-Barcelona_Catalonia.html', 'sat');
 
-// Sunday (blue)
-addMarker(41.384, 2.1764, 'blue', 'Barcelona Cathedral', 'Gothic cathedral known for its stunning architecture.', 'https://catedralbcn.org/');
-addMarker(41.3839, 2.1822, 'blue', 'Basilica Santa Maria del Mar', 'Gothic-style church from the 14th century.', 'https://www.santamariadelmarbarcelona.org/en/');
-addMarker(41.3853, 2.1801, 'blue', 'Picasso Museum', 'Museum housing one of the largest collections of Picasso’s works.', 'https://www.museupicasso.bcn.cat/en');
-addMarker(41.3763, 2.1799, 'blue', 'La Rambla waterfront', 'Scenic promenade leading to the waterfront.', 'https://www.barcelona.com/barcelona_city_guide/la_rambla');
+// Sunday
+addMarker(41.384, 2.1764, 'blue', 'Barcelona Cathedral', 'Gothic cathedral known for its stunning architecture.', 'https://catedralbcn.org/', 'sun');
+addMarker(41.3839, 2.1822, 'blue', 'Basilica Santa Maria del Mar', 'Gothic-style church from the 14th century.', 'https://www.santamariadelmarbarcelona.org/en/', 'sun');
+addMarker(41.3853, 2.1801, 'blue', 'Picasso Museum', 'Museum housing one of the largest collections of Picasso’s works.', 'https://www.museupicasso.bcn.cat/en', 'sun');
+addMarker(41.3763, 2.1799, 'blue', 'La Rambla waterfront', 'Scenic promenade leading to the waterfront.', 'https://www.barcelona.com/barcelona_city_guide/la_rambla', 'sun');
 
-// Monday (green)
-addMarker(41.4036, 2.1744, 'green', 'Sagrada Familia', 'Gaudí’s unfinished masterpiece.', 'https://sagradafamilia.org/en/');
-addMarker(41.3916, 2.1645, 'green', 'Lunch in Eixample', 'Eixample district lunch spot.', 'https://www.barcelonayellow.com/bcn-barcelona-districts/132-eixample-district-barcelona.html');
-addMarker(41.4145, 2.1527, 'green', 'Park Güell', 'Public park designed by Antoni Gaudí.', 'https://parkguell.barcelona/en');
-addMarker(41.3917, 2.1649, 'green', 'Casa Batlló', 'Modernist building by Gaudí.', 'https://www.casabatllo.es/en/');
-addMarker(41.3925, 2.165, 'green', 'Tapas near Passeig de Gràcia', 'Popular tapas restaurants in the area.', 'https://www.barcelonayellow.com/bcn-restaurants/236-tapas-bars-barcelona.html');
+// Monday
+addMarker(41.4036, 2.1744, 'green', 'Sagrada Familia', 'Gaudí’s unfinished masterpiece.', 'https://sagradafamilia.org/en/', 'mon');
+addMarker(41.3916, 2.1645, 'green', 'Lunch in Eixample', 'Eixample district lunch spot.', 'https://www.barcelonayellow.com/bcn-barcelona-districts/132-eixample-district-barcelona.html', 'mon');
+addMarker(41.4145, 2.1527, 'green', 'Park Güell', 'Public park designed by Antoni Gaudí.', 'https://parkguell.barcelona/en', 'mon');
+addMarker(41.3917, 2.1649, 'green', 'Casa Batlló', 'Modernist building by Gaudí.', 'https://www.casabatllo.es/en/', 'mon');
+addMarker(41.3925, 2.165, 'green', 'Tapas near Passeig de Gràcia', 'Popular tapas restaurants in the area.', 'https://www.barcelonayellow.com/bcn-restaurants/236-tapas-bars-barcelona.html', 'mon');
 
-// Tuesday (orange)
-addMarker(41.3636, 2.1655, 'orange', 'Montjuïc Hill', 'Hill with museums, gardens, and panoramic views.', 'https://www.barcelona-tourist-guide.com/en/areas/montjuic.html');
-addMarker(41.3791, 2.1925, 'orange', 'La Deliciosa', 'Beachfront restaurant in Barceloneta.', 'https://ladeliciosa.es/en/');
-addMarker(41.3723, 2.1516, 'orange', 'Magic Fountain Show', 'Evening fountain show with lights and music.', 'https://www.barcelona.cat/en/what-to-do-in-bcn/parks-and-gardens/magic-fountain-montjuic_92086051761.html');
+// Tuesday
+addMarker(41.3636, 2.1655, 'orange', 'Montjuïc Hill', 'Hill with museums, gardens, and panoramic views.', 'https://www.barcelona-tourist-guide.com/en/areas/montjuic.html', 'tue');
+addMarker(41.3791, 2.1925, 'orange', 'La Deliciosa', 'Beachfront restaurant in Barceloneta.', 'https://ladeliciosa.es/en/', 'tue');
+addMarker(41.3723, 2.1516, 'orange', 'Magic Fountain Show', 'Evening fountain show with lights and music.', 'https://www.barcelona.cat/en/what-to-do-in-bcn/parks-and-gardens/magic-fountain-montjuic_92086051761.html', 'tue');
 
-// Wednesday (purple)
-addMarker(41.3826, 2.1722, 'purple', 'Mercat de la Boqueria', 'Famous public market.', 'https://www.boqueria.barcelona/');
-addMarker(41.3853, 2.1834, 'purple', 'El Born neighbourhood', 'Trendy district with boutiques and cafés.', 'https://barcelonando.com/en/el-born-barcelona/');
-addMarker(41.3828, 2.1736, 'purple', 'Basilica Santa Maria del Pi', '14th-century Gothic church.', 'https://www.basilicadelpi.cat/en/');
-addMarker(41.389, 2.203, 'purple', 'Nova Icaria Beach', 'Relaxed beach with calm waters.', 'https://www.barcelona.com/barcelona_city_guide/beaches/nova_icaria_beach');
-addMarker(41.3766, 2.192, 'purple', 'Bogatell Beach', 'Popular sandy beach.', 'https://www.barcelona.com/barcelona_city_guide/beaches/bogatell_beach');
+// Wednesday
+addMarker(41.3826, 2.1722, 'purple', 'Mercat de la Boqueria', 'Famous public market.', 'https://www.boqueria.barcelona/', 'wed');
+addMarker(41.3853, 2.1834, 'purple', 'El Born neighbourhood', 'Trendy district with boutiques and cafés.', 'https://barcelonando.com/en/el-born-barcelona/', 'wed');
+addMarker(41.3828, 2.1736, 'purple', 'Basilica Santa Maria del Pi', '14th-century Gothic church.', 'https://www.basilicadelpi.cat/en/', 'wed');
+addMarker(41.389, 2.203, 'purple', 'Nova Icaria Beach', 'Relaxed beach with calm waters.', 'https://www.barcelona.com/barcelona_city_guide/beaches/nova_icaria_beach', 'wed');
+addMarker(41.3766, 2.192, 'purple', 'Bogatell Beach', 'Popular sandy beach.', 'https://www.barcelona.com/barcelona_city_guide/beaches/bogatell_beach', 'wed');
+
+// Thursday (placeholder example)
+addMarker(41.3766, 2.192, 'pink', 'Barceloneta Beach', 'Morning relaxation by the sea.', 'https://en.wikipedia.org/wiki/Barceloneta,_Barcelona', 'thu');
+
+// Button click handler
+document.querySelectorAll('.controls button').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        let day = btn.getAttribute('data-day');
+
+        // Clear all
+        Object.values(groups).forEach(g => map.removeLayer(g));
+
+        if (day === 'all') {
+            Object.values(groups).forEach(g => g.addTo(map));
+        } else {
+            groups[day].addTo(map);
+        }
+    });
+});
 </script>
 
 </body>
